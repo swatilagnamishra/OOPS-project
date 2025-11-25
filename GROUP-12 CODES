@@ -1,0 +1,89 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+class PasswordEntry {
+public:
+    string service;
+    string username;
+    string password;
+
+    PasswordEntry(string s="", string u="", string p="") {
+        service = s;
+        username = u;
+        password = p;
+    }
+
+    // Simple encryption using XOR
+    string encrypt(string text) {
+        for (char &c : text) c ^= 7;
+        return text;
+    }
+
+    // Save encrypted entry
+    void save() {
+        ofstream file("vault.txt", ios::app);
+        file << encrypt(service) << " "
+             << encrypt(username) << " "
+             << encrypt(password) << endl;
+        file.close();
+    }
+};
+
+class PasswordManager {
+public:
+    void addPassword() {
+        string s, u, p;
+        cout << "Enter Service Name: ";
+        cin >> s;
+        cout << "Enter Username: ";
+        cin >> u;
+        cout << "Enter Password: ";
+        cin >> p;
+
+        PasswordEntry entry(s, u, p);
+        entry.save();
+        cout << "Saved Successfully!\n";
+    }
+
+    void viewPasswords() {
+        ifstream file("vault.txt");
+        if (!file) {
+            cout << "No passwords saved yet.\n";
+            return;
+        }
+
+        string s, u, p;
+        cout << "\n--- Saved Passwords ---\n";
+
+        while (file >> s >> u >> p) {
+            PasswordEntry temp;
+            cout << "Service: " << temp.encrypt(s) << endl;
+            cout << "Username: " << temp.encrypt(u) << endl;
+            cout << "Password: " << temp.encrypt(p) << endl;
+            cout << "------------------------\n";
+        }
+        file.close();
+    }
+};
+
+int main() {
+    PasswordManager pm;
+    int choice;
+
+    while (true) {
+        cout << "\n=== SIMPLE PASSWORD MANAGER ===\n";
+        cout << "1. Add Password\n";
+        cout << "2. View Passwords\n";
+        cout << "3. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice == 1) pm.addPassword();
+        else if (choice == 2) pm.viewPasswords();
+        else if (choice == 3) break;
+        else cout << "Invalid choice!\n";
+    }
+
+    return 0;
+}
